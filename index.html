@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#120f0d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Warhammer Quest — Campaign Companion</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #120f0d;
+      --surface: #1d1815;
+      --surface-alt: #28211d;
+      --border: #4a3c2f;
+      --gold: #d8a657;
+      --gold-dim: #8c6830;
+      --crimson: #8f2424;
+      --crimson-bright: #c43232;
+      --emerald: #2e6f40;
+      --text: #efe9df;
+      --text-muted: #9e9386;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100dvh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       PAGE 1: FULLSCREEN PASSCODE LANDING SCREEN
+       ===================================================================== */
+    #landingScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 24px 20px 44px;
+      background:
+        linear-gradient(180deg, rgba(18,15,13,0.25) 0%, rgba(18,15,13,0.82) 58%, rgba(18,15,13,0.98) 100%),
+        url('landing-bg.jpg') center/cover no-repeat,
+        radial-gradient(circle at 50% 25%, #3b1714 0%, #171210 65%, #0a0807 100%);
+    }
+
+    .crest-badge {
+      width: 78px;
+      height: 78px;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 6px 18px rgba(0,0,0,0.85));
+    }
+
+    .landing-card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(29, 24, 21, 0.9);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--gold-dim);
+      border-radius: 14px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+    }
+
+    .landing-card h1 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .landing-card p {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .passcode-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .passcode-input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--gold);
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .passcode-input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .btn-enter {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      background: linear-gradient(180deg, #9c7438 0%, #6e4f21 100%);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-enter:active { transform: scale(0.98); }
+
+    .error-msg {
+      color: #f26d6d;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      min-height: 1.1em;
+    }
+
+    /* =====================================================================
+       PAGE 2: MAIN APP SHELL & MODE SWITCHER
+       ===================================================================== */
+    #appShell {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 14px 86px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .top-bar h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .lock-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    /* Bottom Mode Selector Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #171310;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      z-index: 50;
+      padding: 8px 12px max(10px, env(safe-area-inset-bottom));
+    }
+
+    .nav-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .nav-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(180deg, #36291c 0%, #241b12 100%);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* =====================================================================
+       VIEW A: INTERACTIVE CAMPAIGN MAP
+       ===================================================================== */
+    .map-status-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .map-status-banner span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .map-status-banner strong {
+      font-size: 1.05rem;
+      color: var(--gold);
+    }
+
+    .map-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--gold-dim);
+      background: #2b231a;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+      margin-bottom: 12px;
+    }
+
+    .map-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .map-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--text-muted);
+      cursor: pointer;
+      z-index: 5;
+      padding: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .map-pin.visited {
+      border-color: var(--gold);
+      background: #3d2e1b;
+    }
+
+    .map-pin.reachable {
+      border-color: #63d471;
+      box-shadow: 0 0 0 4px rgba(99, 212, 113, 0.28);
+      animation: pulse 1.8s infinite;
+    }
+
+    .map-pin.current {
+      width: 34px;
+      height: 34px;
+      background: var(--crimson);
+      border: 2px solid #fff;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.8);
+    }
+
+    .pin-label {
+      position: absolute;
+      transform: translate(-50%, 16px);
+      background: rgba(18, 15, 13, 0.88);
+      color: var(--text);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+      border: 1px solid rgba(216, 166, 87, 0.3);
+      z-index: 6;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(99, 212, 113, 0.55); }
+      70% { box-shadow: 0 0 0 8px rgba(99, 212, 113, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(99, 212, 113, 0); }
+    }
+
+    .location-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .location-panel h3 {
+      margin: 0 0 4px;
+      color: var(--gold);
+      font-size: 1.05rem;
+    }
+
+    .location-panel p {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .notes-box {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      resize: vertical;
+      min-height: 64px;
+      margin-bottom: 10px;
+    }
+
+    .btn-move {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #63d471;
+      background: linear-gradient(180deg, #2e6f40 0%, #1e4b2b 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-move:disabled {
+      opacity: 0.45;
+      border-color: var(--border);
+      background: var(--surface-alt);
+      cursor: not-allowed;
+    }
+
+    /* =====================================================================
+       VIEW B: DUNGEON TABLES ROLLER
+       ===================================================================== */
+    .level-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .level-bar label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .level-bar select {
+      background: var(--surface-alt);
+      color: var(--gold);
+      border: 1px solid var(--gold-dim);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--gold-dim);
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .result-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--gold);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .result-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: #fff;
+    }
+
+    .result-desc {
+      font-size: 0.92rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .roll-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .roll-btn:active {
+      transform: scale(0.97);
+      border-color: var(--gold);
+    }
+
+    .roll-btn.monster {
+      background: linear-gradient(180deg, #3b1818 0%, #241010 100%);
+      border-color: var(--crimson);
+    }
+
+    .roll-btn span.sub {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .dice-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .dice-bar button {
+      padding: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .history-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .history-item strong { color: var(--gold); }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       PAGE 1: FULLSCREEN PASSCODE LANDING SCREEN
+       ======================================================================= -->
+  <section id="landingScreen">
+    <!-- Built-in Warhammer-style Shield & Hammer Crest SVG -->
+    <svg class="crest-badge" viewBox="0 0 100 100" fill="none">
+      <path d="M50 6 L88 22 V52 C88 74 70 89 50 95 C30 89 12 74 12 52 V22 L50 6 Z" fill="#1d1815" stroke="#d8a657" stroke-width="4"/>
+      <rect x="46" y="24" width="8" height="54" rx="2" fill="#d8a657"/>
+      <rect x="28" y="28" width="44" height="16" rx="3" fill="#8f2424" stroke="#d8a657" stroke-width="3"/>
+    </svg>
+
+    <div class="landing-card">
+      <h1>Warhammer Quest</h1>
+      <p>Enter the party passcode to access the Campaign Map &amp; Dungeon Tables</p>
+      <form class="passcode-form" onsubmit="handleUnlock(event)">
+        <input
+          type="password"
+          id="passcodeInput"
+          class="passcode-input"
+          placeholder="••••••••"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn-enter" id="unlockBtn">Enter the Dungeon</button>
+      </form>
+      <div class="error-msg" id="landingError"></div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       PAGE 2: MAIN COMPANION APP (MAP & DUNGEON ROLLER)
+       ======================================================================= -->
+  <main id="appShell" class="hidden">
+    <header class="top-bar">
+      <h2 id="screenTitle">Campaign Map</h2>
+      <button class="lock-btn" onclick="lockApp()">Lock</button>
+    </header>
+
+    <!-- VIEW 1: CAMPAIGN MAP -->
+    <section id="viewMap">
+      <div class="map-status-banner">
+        <div>
+          <span>Current Party Location</span>
+          <strong id="currentLocName">Loading...</strong>
+        </div>
+        <span id="syncStatus" style="font-size: 0.75rem;">Synced</span>
+      </div>
+
+      <div class="map-viewport" id="mapViewport">
+        <!-- Loads campaign-map.jpg if present in folder, otherwise renders built-in parchment map SVG -->
+        <img
+          id="mapImage"
+          class="map-bg-img"
+          src="campaign-map.jpg"
+          alt="Campaign Map"
+          onerror="this.src='data:image/svg+xml;utf8,' + encodeURIComponent(DEFAULT_MAP_SVG)"
+        />
+        <svg class="map-svg-layer" id="routeSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+        <div id="pinsContainer"></div>
+      </div>
+
+      <div class="location-panel">
+        <h3 id="selectedLocTitle">Select a Destination</h3>
+        <p id="selectedLocDesc">Tap a glowing green node connected to your current location to plot the party's next move.</p>
+
+        <label for="sessionNotes" style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:4px;">
+          Shared Party &amp; Campfire Notes
+        </label>
+        <textarea id="sessionNotes" class="notes-box" placeholder="Record gold, injuries, or next session plans..."></textarea>
+
+        <button class="btn-move" id="movePartyBtn" onclick="confirmMoveParty()" disabled>
+          Select a Connected Location
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: DUNGEON ROLLER -->
+    <section id="viewDungeon" class="hidden">
+      <div class="level-bar">
+        <label for="battleLevel">Party Battle Level</label>
+        <select id="battleLevel">
+          <option value="1" selected>Level 1</option>
+          <option value="2">Level 2</option>
+          <option value="3">Level 3</option>
+          <option value="4">Level 4</option>
+          <option value="5">Level 5</option>
+          <option value="6">Level 6</option>
+          <option value="7">Level 7</option>
+          <option value="8">Level 8</option>
+          <option value="9">Level 9</option>
+          <option value="10">Level 10</option>
+        </select>
+      </div>
+
+      <div class="result-card" id="resultCard">
+        <div class="result-meta">
+          <span id="resTable">Ready</span>
+          <span id="resRoll">—</span>
+        </div>
+        <p class="result-title" id="resTitle">Tap a Dungeon Table</p>
+        <p class="result-desc" id="resDesc">Roll for Monsters, Dungeon Treasure, Objective Room Treasure, or Hazards.</p>
+      </div>
+
+      <div class="btn-grid">
+        <button class="roll-btn monster" onclick="rollTable('monster')">
+          Monster Table
+          <span class="sub">D66 (By Battle Level)</span>
+        </button>
+        <button class="roll-btn" onclick="rollTable('treasure')">
+          Dungeon Treasure
+          <span class="sub">D66</span>
+        </button>
+        <button class="roll-btn" onclick="rollTable('objectiveTreasure')">
+          Objective Treasure
+          <span class="sub">D66</span>
+        </button>
+        <button class="roll-btn" onclick="rollTable('events')">
+          Dungeon Event
+          <span class="sub">2D6</span>
+        </button>
+      </div>
+
+      <div class="dice-bar">
+        <button onclick="rollRawDice('D6')">Roll D6</button>
+        <button onclick="rollRawDice('2D6')">Roll 2D6</button>
+        <button onclick="rollRawDice('D66')">Roll D66</button>
+      </div>
+
+      <ul class="history-list" id="historyList"></ul>
+    </section>
+
+    <!-- BOTTOM MODE SWITCHER -->
+    <nav class="bottom-nav">
+      <div class="nav-inner">
+        <button class="nav-btn active" id="navMap" onclick="switchTab('map')">
+          🗺️ Campaign Map
+        </button>
+        <button class="nav-btn" id="navDungeon" onclick="switchTab('dungeon')">
+          🎲 Dungeon Rolls
+        </button>
+      </div>
+    </nav>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. SUPABASE CONFIGURATION (Paste your Supabase Project URL & Anon Key)
+    // =========================================================================
+    const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const LOCAL_FALLBACK_PASSCODE = "SIGMAR1995"; // Used if Supabase isn't wired yet
+
+    const isSupabaseConfigured = !SUPABASE_URL.includes("YOUR_PROJECT_ID");
+    const db = isSupabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    // Built-in parchment map fallback if you haven't dropped in your own campaign-map.jpg yet
+    const DEFAULT_MAP_SVG = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+        <rect width="800" height="600" fill="#2c2218"/>
+        <rect x="16" y="16" width="768" height="568" fill="none" stroke="#5c4732" stroke-width="3" stroke-dasharray="10 6"/>
+        <path d="M0,420 Q220,390 360,460 T800,490 L800,600 L0,600 Z" fill="#1e292d" opacity="0.65"/>
+        <path d="M460,0 Q490,180 430,310 T510,600" fill="none" stroke="#243840" stroke-width="16"/>
+        <text x="400" y="48" text-anchor="middle" fill="#8c6830" font-family="serif" font-size="22" letter-spacing="4">THE OLD WORLD — REIKLAND BORDER</text>
+      </svg>
+    `;
+
+    // =========================================================================
+    // 2. CAMPAIGN MAP NODES & BRANCHING ROUTES (X/Y in % from 0 to 100)
+    // =========================================================================
+    const MAP_NODES = {
+      border_inn: {
+        name: "The Crossed Axes Inn",
+        x: 16, y: 72,
+        desc: "A fortified coaching inn on the edge of the Drakwald. Safe harbour for healing and buying gear.",
+        routes: ["drakwald_trail", "old_dwarf_road"]
+      },
+      drakwald_trail: {
+        name: "Drakwald Crossroads",
+        x: 36, y: 50,
+        desc: "Twisted pines overhang a muddy fork in the road. Beastmen totems hang from the branches.",
+        routes: ["border_inn", "sunken_barrow", "blood_keep"]
+      },
+      old_dwarf_road: {
+        name: "Karak Azgaraz Gate",
+        x: 44, y: 80,
+        desc: "An ancient Dwarf watchtower guarding the mountain pass. Traders barter rare runes here.",
+        routes: ["border_inn", "blood_keep", "fire_chasm"]
+      },
+      sunken_barrow: {
+        name: "The Sunken Barrow",
+        x: 54, y: 26,
+        desc: "Dungeon: Half-submerged burial mounds shrouded in marsh fog. Undead stir beneath the stones.",
+        routes: ["drakwald_trail", "blood_keep"]
+      },
+      blood_keep: {
+        name: "Ruins of Blood Keep",
+        x: 70, y: 54,
+        desc: "Dungeon: A shattered fortress haunted by Vampire Counts and their thralls.",
+        routes: ["drakwald_trail", "old_dwarf_road", "sunken_barrow", "fire_chasm"]
+      },
+      fire_chasm: {
+        name: "Blackfire Chasm",
+        x: 84, y: 76,
+        desc: "Dungeon: Deep volcanic fissures crawling with Skaven and Greenskin warbands.",
+        routes: ["old_dwarf_road", "blood_keep"]
+      }
+    };
+
+    // =========================================================================
+    // 3. DUNGEON LOOKUP TABLES (Replace placeholders with your book tables)
+    // =========================================================================
+    const TABLES = {
+      monsters: {
+        1: [
+          [11, 16, "1D6 Giant Rats & 1D6 Bats", "Ambush! Place adjacent to Warriors."],
+          [21, 26, "1D6 Goblin Spearmen & 1D6 Goblin Archers", "Archers deploy in the rear rank."],
+          [31, 36, "2D6 Snotlings", "Swarm rule applies."],
+          [41, 46, "1D6 Orc Warriors", "Armed with choppas and shields."],
+          [51, 56, "1D6 Skeletons", "Fear 1. Regenerate on a 6."],
+          [61, 66, "1 Minotaur", "Fear 2. Armed with Great Axe."]
+        ],
+        2: [
+          [11, 33, "2D6 Orcs & 1D6 Goblin Archers", "Level 2 placeholder — customize in JS."],
+          [34, 66, "1D6 Beastmen & 1 Minotaur", "Level 2 placeholder — customize in JS."]
+        ]
+      },
+      treasure: [
+        [11, 16, "Pouch of Gold", "Gain 1D6 x 10 Gold Crowns."],
+        [21, 26, "Healing Potion", "One use. Restores 1D6 Wounds at any time."],
+        [31, 36, "Flash Powder", "Throw to pin all adjacent Monsters for 1 turn."],
+        [41, 46, "Rope & Grappling Hook", "Allows automatic escape from pit traps."],
+        [51, 56, "Amulet of Protection", "+1 Toughness against magic attacks."],
+        [61, 66, "Runeblade", "+1 Attack; ignores mundane armour."]
+      ],
+      objectiveTreasure: [
+        [11, 26, "Chest of Ancient Coin", "Gain 2D6 x 50 Gold Crowns."],
+        [31, 46, "Armour of Fortune", "Grants a 5+ special save against all Wounds."],
+        [51, 66, "Artifact of Power", "Roll again on your Warrior's specific Relic list."]
+      ],
+      events: [
+        [2, 3, "Cave-In!", "Every Warrior must roll under Initiative on 1D6 or take 1D6 Wounds."],
+        [4, 5, "Hidden Pit Trap", "The leading Warrior falls in unless they roll 4+ on 1D6."],
+        [6, 8, "Eerie Silence", "Nothing happens this turn, though torches flicker."],
+        [9, 10, "Wandering Monsters", "Roll immediately on the current Battle Level Monster table."],
+        [11, 12, "Abandoned Camp", "The party recovers 1D3 Wounds each before pressing on."]
+      ]
+    };
+
+    // =========================================================================
+    // 4. APP STATE & PASSCODE AUTHENTICATION
+    // =========================================================================
+    let activePasscode = localStorage.getItem("wq_passcode") || "";
+    let campaignState = {
+      current_node: "border_inn",
+      visited_nodes: ["border_inn"],
+      notes: ""
+    };
+    let selectedDestination = null;
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      if (activePasscode) {
+        const ok = await verifyCode(activePasscode);
+        if (ok) enterApp();
+      }
+    });
+
+    async function verifyCode(code) {
+      if (!isSupabaseConfigured) {
+        return code.trim().toUpperCase() === LOCAL_FALLBACK_PASSCODE;
+      }
+      const { data, error } = await db.rpc("verify_passcode", { input_passcode: code.trim() });
+      return !error && data === true;
+    }
+
+    async function handleUnlock(e) {
+      e.preventDefault();
+      const input = document.getElementById("passcodeInput").value;
+      const errEl = document.getElementById("landingError");
+      const btn = document.getElementById("unlockBtn");
+
+      errEl.textContent = "";
+      btn.textContent = "Checking...";
+
+      const valid = await verifyCode(input);
+      btn.textContent = "Enter the Dungeon";
+
+      if (valid) {
+        activePasscode = input.trim();
+        localStorage.setItem("wq_passcode", activePasscode);
+        enterApp();
+      } else {
+        errEl.textContent = "Incorrect passcode. Check with your party leader.";
+      }
+    }
+
+    function lockApp() {
+      localStorage.removeItem("wq_passcode");
+      activePasscode = "";
+      document.getElementById("passcodeInput").value = "";
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("landingScreen").classList.remove("hidden");
+    }
+
+    async function enterApp() {
+      document.getElementById("landingScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      await loadCampaignState();
+    }
+
+    function switchTab(tab) {
+      const isMap = tab === "map";
+      document.getElementById("viewMap").classList.toggle("hidden", !isMap);
+      document.getElementById("viewDungeon").classList.toggle("hidden", isMap);
+      document.getElementById("navMap").classList.toggle("active", isMap);
+      document.getElementById("navDungeon").classList.toggle("active", !isMap);
+      document.getElementById("screenTitle").textContent = isMap ? "Campaign Map" : "Dungeon Tables";
+    }
+
+    // =========================================================================
+    // 5. CAMPAIGN MAP LOGIC (PERSISTENT STATE & ROUTES)
+    // =========================================================================
+    async function loadCampaignState() {
+      const syncEl = document.getElementById("syncStatus");
+      if (isSupabaseConfigured) {
+        syncEl.textContent = "Loading...";
+        const { data, error } = await db.from("campaign_state").select("*").eq("id", 1).single();
+        if (!error && data) {
+          campaignState = data;
+          syncEl.textContent = "Synced";
+        } else {
+          syncEl.textContent = "Offline Mode";
+        }
+      } else {
+        const saved = localStorage.getItem("wq_local_campaign");
+        if (saved) campaignState = JSON.parse(saved);
+        syncEl.textContent = "Local Preview";
+      }
+
+      document.getElementById("sessionNotes").value = campaignState.notes || "";
+      renderMap();
+    }
+
+    function renderMap() {
+      const currentId = campaignState.current_node;
+      const currentNode = MAP_NODES[currentId];
+      const reachableIds = currentNode ? currentNode.routes : [];
+
+      document.getElementById("currentLocName").textContent = currentNode ? currentNode.name : currentId;
+
+      // 1. Draw SVG Route Lines
+      const svg = document.getElementById("routeSvg");
+      svg.innerHTML = "";
+      const drawnPairs = new Set();
+
+      Object.entries(MAP_NODES).forEach(([id, node]) => {
+        node.routes.forEach(targetId => {
+          const pairKey = [id, targetId].sort().join("--");
+          if (drawnPairs.has(pairKey) || !MAP_NODES[targetId]) return;
+          drawnPairs.add(pairKey);
+
+          const target = MAP_NODES[targetId];
+          const bothVisited = campaignState.visited_nodes.includes(id) && campaignState.visited_nodes.includes(targetId);
+          const isNextStep = (id === currentId && reachableIds.includes(targetId)) || (targetId === currentId && reachableIds.includes(id));
+
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", node.x);
+          line.setAttribute("y1", node.y);
+          line.setAttribute("x2", target.x);
+          line.setAttribute("y2", target.y);
+          line.setAttribute("stroke", bothVisited ? "#d8a657" : isNextStep ? "#63d471" : "#786858");
+          line.setAttribute("stroke-width", bothVisited || isNextStep ? "1.1" : "0.7");
+          if (!bothVisited) line.setAttribute("stroke-dasharray", "2 1.5");
+          svg.appendChild(line);
+        });
+      });
+
+      // 2. Render Location Pins & Party Token
+      const container = document.getElementById("pinsContainer");
+      container.innerHTML = "";
+
+      Object.entries(MAP_NODES).forEach(([id, node]) => {
+        const isCurrent = id === currentId;
+        const isReachable = reachableIds.includes(id);
+        const isVisited = campaignState.visited_nodes.includes(id);
+
+        const btn = document.createElement("button");
+        btn.className = "map-pin";
+        if (isCurrent) btn.classList.add("current");
+        else if (isReachable) btn.classList.add("reachable");
+        else if (isVisited) btn.classList.add("visited");
+
+        btn.style.left = `${node.x}%`;
+        btn.style.top = `${node.y}%`;
+        btn.title = node.name;
+        btn.onclick = () => selectNode(id);
+
+        if (isCurrent) {
+          btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>`;
+        }
+
+        const label = document.createElement("div");
+        label.className = "pin-label";
+        label.style.left = `${node.x}%`;
+        label.style.top = `${node.y}%`;
+        label.textContent = node.name;
+
+        container.appendChild(btn);
+        container.appendChild(label);
+      });
+    }
+
+    function selectNode(nodeId) {
+      const node = MAP_NODES[nodeId];
+      const currentNode = MAP_NODES[campaignState.current_node];
+      const isCurrent = nodeId === campaignState.current_node;
+      const isReachable = currentNode.routes.includes(nodeId);
+
+      document.getElementById("selectedLocTitle").textContent = node.name + (isCurrent ? " (Current Location)" : "");
+      document.getElementById("selectedLocDesc").textContent = node.desc;
+
+      const moveBtn = document.getElementById("movePartyBtn");
+      if (isCurrent) {
+        selectedDestination = nodeId;
+        moveBtn.disabled = false;
+        moveBtn.textContent = "Save Party Notes Here";
+      } else if (isReachable) {
+        selectedDestination = nodeId;
+        moveBtn.disabled = false;
+        moveBtn.textContent = `Move Party Token to ${node.name}`;
+      } else {
+        selectedDestination = null;
+        moveBtn.disabled = true;
+        moveBtn.textContent = "Not Connected by Direct Route";
+      }
+    }
+
+    async function confirmMoveParty() {
+      if (!selectedDestination) return;
+      const notes = document.getElementById("sessionNotes").value;
+      const moveBtn = document.getElementById("movePartyBtn");
+      moveBtn.disabled = true;
+      moveBtn.textContent = "Saving Progress...";
+
+      if (isSupabaseConfigured) {
+        const { data, error } = await db.rpc("move_party", {
+          input_passcode: activePasscode,
+          new_node: selectedDestination,
+          new_notes: notes
+        });
+        if (error || !data) {
+          alert("Save failed — check your connection or passcode.");
+          moveBtn.disabled = false;
+          return;
+        }
+        await loadCampaignState();
+      } else {
+        // Local fallback preview
+        campaignState.current_node = selectedDestination;
+        if (!campaignState.visited_nodes.includes(selectedDestination)) {
+          campaignState.visited_nodes.push(selectedDestination);
+        }
+        campaignState.notes = notes;
+        localStorage.setItem("wq_local_campaign", JSON.stringify(campaignState));
+        renderMap();
+      }
+
+      selectNode(selectedDestination);
+    }
+
+    // =========================================================================
+    // 6. DUNGEON TABLE ROLLER LOGIC
+    // =========================================================================
+    const d6 = () => Math.floor(Math.random() * 6) + 1;
+    const roll2D6 = () => d6() + d6();
+    const rollD66 = () => (d6() * 10) + d6();
+
+    function findEntry(tableArray, rollValue) {
+      for (const [min, max, title, desc] of tableArray) {
+        if (rollValue >= min && rollValue <= max) return { title, desc };
+      }
+      return { title: "No Entry Found", desc: `No range matched roll ${rollValue}.` };
+    }
+
+    function rollTable(type) {
+      const level = document.getElementById("battleLevel").value;
+      let roll, tableName, result;
+
+      if (type === "monster") {
+        roll = rollD66();
+        tableName = `Monster Table (Lvl ${level})`;
+        result = findEntry(TABLES.monsters[level] || TABLES.monsters[1], roll);
+      } else if (type === "treasure") {
+        roll = rollD66();
+        tableName = "Dungeon Treasure";
+        result = findEntry(TABLES.treasure, roll);
+      } else if (type === "objectiveTreasure") {
+        roll = rollD66();
+        tableName = "Objective Treasure";
+        result = findEntry(TABLES.objectiveTreasure, roll);
+      } else if (type === "events") {
+        roll = roll2D6();
+        tableName = "Dungeon Event";
+        result = findEntry(TABLES.events, roll);
+      }
+
+      displayResult(tableName, `Roll: ${roll}`, result.title, result.desc);
+    }
+
+    function rollRawDice(dieType) {
+      const val = dieType === "D6" ? d6() : dieType === "2D6" ? roll2D6() : rollD66();
+      displayResult("Quick Dice", dieType, `Rolled ${val}`, "Manual dice check.");
+    }
+
+    function displayResult(tableLabel, rollLabel, title, desc) {
+      document.getElementById("resTable").textContent = tableLabel;
+      document.getElementById("resRoll").textContent = rollLabel;
+      document.getElementById("resTitle").textContent = title;
+      document.getElementById("resDesc").textContent = desc;
+
+      const list = document.getElementById("historyList");
+      const li = document.createElement("li");
+      li.className = "history-item";
+      li.innerHTML = `<strong>[${rollLabel}] ${tableLabel}:</strong> ${title}`;
+      list.prepend(li);
+      while (list.children.length > 12) list.removeChild(list.lastChild);
+    }
+  </script>
+</body>
+</html>

@@ -693,44 +693,28 @@
     // =========================================================================
     // 2. CAMPAIGN MAP NODES & BRANCHING ROUTES (X/Y in % from 0 to 100)
     // =========================================================================
-    const MAP_NODES = {
-      border_inn: {
-        name: "The Crossed Axes Inn",
-        x: 16, y: 72,
-        desc: "A fortified coaching inn on the edge of the Drakwald. Safe harbour for healing and buying gear.",
-        routes: ["drakwald_trail", "old_dwarf_road"]
-      },
-      drakwald_trail: {
-        name: "Drakwald Crossroads",
-        x: 36, y: 50,
-        desc: "Twisted pines overhang a muddy fork in the road. Beastmen totems hang from the branches.",
-        routes: ["border_inn", "sunken_barrow", "blood_keep"]
-      },
-      old_dwarf_road: {
-        name: "Karak Azgaraz Gate",
-        x: 44, y: 80,
-        desc: "An ancient Dwarf watchtower guarding the mountain pass. Traders barter rare runes here.",
-        routes: ["border_inn", "blood_keep", "fire_chasm"]
-      },
-      sunken_barrow: {
-        name: "The Sunken Barrow",
-        x: 54, y: 26,
-        desc: "Dungeon: Half-submerged burial mounds shrouded in marsh fog. Undead stir beneath the stones.",
-        routes: ["drakwald_trail", "blood_keep"]
-      },
-      blood_keep: {
-        name: "Ruins of Blood Keep",
-        x: 70, y: 54,
-        desc: "Dungeon: A shattered fortress haunted by Vampire Counts and their thralls.",
-        routes: ["drakwald_trail", "old_dwarf_road", "sunken_barrow", "fire_chasm"]
-      },
-      fire_chasm: {
-        name: "Blackfire Chasm",
-        x: 84, y: 76,
-        desc: "Dungeon: Deep volcanic fissures crawling with Skaven and Greenskin warbands.",
-        routes: ["old_dwarf_road", "blood_keep"]
-      }
-    };
+const MAP_NODES = {
+  // --- 6 FORTIFIED TOWNS ---
+  town_nw_port:   { name: "Port Reik (Start)", x: 12.5, y: 12.5, desc: "Fortified coastal harbor.", routes: ["mine_nw", "cave_north_west"] },
+  town_sw_bay:    { name: "Brackenford", x: 12.5, y: 86.0, desc: "Southern river-mouth town.", routes: ["mine_sw", "cave_sw"] },
+  town_center:    { name: "Crosswater Hold", x: 50.0, y: 50.0, desc: "Walled citadel at the river confluence.", routes: ["crypt_mid", "ruin_center_south", "cave_center"] },
+  town_ne_river:  { name: "Highbridge", x: 64.5, y: 26.5, desc: "Stone town guarding the upper river.", routes: ["ruin_north_east", "portal_north", "ruin_east_mid"] },
+  town_se_coast:  { name: "Gilded Haven", x: 88.5, y: 86.0, desc: "Southeastern sea fortress.", routes: ["cave_se", "cave_east_lower"] },
+
+  // --- KEY DUNGEONS & FINAL OBJECTIVE ---
+  mine_nw:        { name: "Coppervein Mine", x: 12.0, y: 28.5, desc: "Abandoned timber-shored mine.", routes: ["town_nw_port", "cave_mid_west"] },
+  cave_north:     { name: "Shadowmaw Cavern", x: 35.0, y: 8.5, desc: "Deep cavern in the northern woods.", routes: ["cave_north_west"] },
+  cave_north_west:{ name: "Whispering Grotto", x: 31.0, y: 21.0, desc: "Forest cavern.", routes: ["town_nw_port", "cave_north", "cave_center"] },
+  mine_north:     { name: "Ironpeak Shaft", x: 54.0, y: 9.5, desc: "High mountain mine.", routes: ["portal_north", "ruin_north_east"] },
+  portal_north:   { name: "The Violet Rift", x: 53.5, y: 21.5, desc: "Crackling Chaos portal in the woods.", routes: ["mine_north", "town_ne_river", "crypt_north"] },
+  ruin_north_east:{ name: "Pillars of Sigmar", x: 66.0, y: 10.5, desc: "Shattered marble colonnade.", routes: ["mine_north", "town_ne_river"] },
+  crypt_mid:      { name: "Sunken Chapel", x: 32.0, y: 43.5, desc: "Overgrown stone mausoleum.", routes: ["cave_mid_west", "town_center"] },
+  cave_center:    { name: "Cragtooth Hollow", x: 45.0, y: 35.5, desc: "Rocky mountain cave.", routes: ["cave_north_west", "crypt_north", "town_center"] },
+  crypt_north:    { name: "Barrow of Kings", x: 55.0, y: 34.0, desc: "Ancient stone tomb.", routes: ["portal_north", "cave_center"] },
+  portal_east:    { name: "Abyssal Gate", x: 91.5, y: 54.0, desc: "Dark rift on the eastern cliffs.", routes: ["mine_east", "cave_east_lower"] },
+  mine_east:      { name: "Dreadrock Dig", x: 90.5, y: 44.5, desc: "Eastern mountain shaft.", routes: ["portal_east", "doom_dungeon"] },
+  doom_dungeon:   { name: "Doom Dungeon Level 10", x: 88.0, y: 15.0, desc: "Final Objective: The dark gothic fortress.", routes: ["mine_east", "ruin_north_east"] }
+};
 
     // =========================================================================
     // 3. DUNGEON LOOKUP TABLES (Replace placeholders with your book tables)

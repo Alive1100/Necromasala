@@ -672,10 +672,10 @@
     // =========================================================================
     // 1. SUPABASE CONFIGURATION (Paste your Supabase Project URL & Anon Key)
     // =========================================================================
-    const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const SUPABASE_URL = "https://qadrsnsleguzfekuanbu.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_ffp5OWi_wt1ZMpe48vAfYg_iYyd9LKd";
     const LOCAL_FALLBACK_PASSCODE = "SIGMAR1995"; // Used if Supabase isn't wired yet
-
+    
     const isSupabaseConfigured = !SUPABASE_URL.includes("YOUR_PROJECT_ID");
     const db = isSupabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 

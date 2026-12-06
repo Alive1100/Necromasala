@@ -693,28 +693,229 @@
     // =========================================================================
     // 2. CAMPAIGN MAP NODES & BRANCHING ROUTES (X/Y in % from 0 to 100)
     // =========================================================================
-const MAP_NODES = {
-  // --- 6 FORTIFIED TOWNS ---
-  border_inn:   { name: "Port Reik (Start)", x: 12.5, y: 12.5, desc: "Fortified coastal harbor.", routes: ["mine_nw", "cave_north_west"] },
-  town_sw_bay:    { name: "Brackenford", x: 12.5, y: 86.0, desc: "Southern river-mouth town.", routes: ["mine_sw", "cave_sw"] },
-  town_center:    { name: "Crosswater Hold", x: 50.0, y: 50.0, desc: "Walled citadel at the river confluence.", routes: ["crypt_mid", "ruin_center_south", "cave_center"] },
-  town_ne_river:  { name: "Highbridge", x: 64.5, y: 26.5, desc: "Stone town guarding the upper river.", routes: ["ruin_north_east", "portal_north", "ruin_east_mid"] },
-  town_se_coast:  { name: "Gilded Haven", x: 88.5, y: 86.0, desc: "Southeastern sea fortress.", routes: ["cave_se", "cave_east_lower"] },
 
-  // --- KEY DUNGEONS & FINAL OBJECTIVE ---
-  mine_nw:        { name: "Coppervein Mine", x: 12.0, y: 28.5, desc: "Abandoned timber-shored mine.", routes: ["border_inn", "cave_mid_west"] },
-  cave_north:     { name: "Shadowmaw Cavern", x: 35.0, y: 8.5, desc: "Deep cavern in the northern woods.", routes: ["cave_north_west"] },
-  cave_north_west:{ name: "Whispering Grotto", x: 31.0, y: 21.0, desc: "Forest cavern.", routes: ["border_inn", "cave_north", "cave_center"] },
-  mine_north:     { name: "Ironpeak Shaft", x: 54.0, y: 9.5, desc: "High mountain mine.", routes: ["portal_north", "ruin_north_east"] },
-  portal_north:   { name: "The Violet Rift", x: 53.5, y: 21.5, desc: "Crackling Chaos portal in the woods.", routes: ["mine_north", "town_ne_river", "crypt_north"] },
-  ruin_north_east:{ name: "Pillars of Sigmar", x: 66.0, y: 10.5, desc: "Shattered marble colonnade.", routes: ["mine_north", "town_ne_river"] },
-  crypt_mid:      { name: "Sunken Chapel", x: 32.0, y: 43.5, desc: "Overgrown stone mausoleum.", routes: ["cave_mid_west", "town_center"] },
-  cave_center:    { name: "Cragtooth Hollow", x: 45.0, y: 35.5, desc: "Rocky mountain cave.", routes: ["cave_north_west", "crypt_north", "town_center"] },
-  crypt_north:    { name: "Barrow of Kings", x: 55.0, y: 34.0, desc: "Ancient stone tomb.", routes: ["portal_north", "cave_center"] },
-  portal_east:    { name: "Abyssal Gate", x: 91.5, y: 54.0, desc: "Dark rift on the eastern cliffs.", routes: ["mine_east", "cave_east_lower"] },
-  mine_east:      { name: "Dreadrock Dig", x: 90.5, y: 44.5, desc: "Eastern mountain shaft.", routes: ["portal_east", "doom_dungeon"] },
-  doom_dungeon:   { name: "Doom Dungeon Level 10", x: 88.0, y: 15.0, desc: "Final Objective: The dark gothic fortress.", routes: ["mine_east", "ruin_north_east"] }
+const MAP_NODES = {
+  // =========================================================================
+  // 5 FORTIFIED TOWNS (Safe Havens)
+  // =========================================================================
+  border_inn: {
+    name: "Port Reik (Start)",
+    x: 12.5, y: 12.5,
+    desc: "Fortified coastal harbor on the northwestern shore. Starting point for the expedition.",
+    routes: ["mine_nw", "cave_north_west"]
+  },
+  town_sw_bay: {
+    name: "Brackenford",
+    x: 12.5, y: 86.0,
+    desc: "Walled river-mouth town guarding the southwestern bay.",
+    routes: ["mine_sw", "cave_sw"]
+  },
+  town_center: {
+    name: "Crosswater Hold",
+    x: 50.0, y: 50.0,
+    desc: "Fortified citadel built at the great river confluence.",
+    routes: ["crypt_mid", "cave_center", "ruin_center_south", "crypt_east"]
+  },
+  town_ne_river: {
+    name: "Highbridge",
+    x: 64.5, y: 26.5,
+    desc: "Stone town overlooking the upper river valley.",
+    routes: ["ruin_north_east", "portal_north", "ruin_east_mid"]
+  },
+  town_se_coast: {
+    name: "Gilded Haven",
+    x: 88.5, y: 86.0,
+    desc: "Southeastern sea fortress and final supply outpost before the eastern cliffs.",
+    routes: ["cave_se", "cave_east_lower"]
+  },
+
+  // =========================================================================
+  // 20 DUNGEONS & FINAL OBJECTIVE (Doom Dungeon Level 10)
+  // =========================================================================
+
+  // --- NORTH & NORTHWEST ---
+  mine_nw: {
+    name: "Coppervein Mine",
+    x: 12.0, y: 28.5,
+    desc: "Abandoned timber-shored mine dug into the western foothills.",
+    routes: ["border_inn", "cave_mid_west"]
+  },
+  cave_north: {
+    name: "Shadowmaw Cavern",
+    x: 35.0, y: 8.5,
+    desc: "Deep cavern hidden in the dense northern woods.",
+    routes: ["cave_north_west"]
+  },
+  cave_north_west: {
+    name: "Whispering Grotto",
+    x: 31.0, y: 21.0,
+    desc: "Moss-choked forest cavern along the northern trail.",
+    routes: ["border_inn", "cave_north", "cave_center"]
+  },
+  cave_mid_west: {
+    name: "Gloomfang Hollow",
+    x: 21.5, y: 34.5,
+    desc: "Craggy cave entrance overlooking the upper river bend.",
+    routes: ["mine_nw", "crypt_mid"]
+  },
+  mine_north: {
+    name: "Ironpeak Shaft",
+    x: 54.0, y: 9.5,
+    desc: "High mountain mine perched on the northern crags.",
+    routes: ["portal_north", "ruin_north_east"]
+  },
+  portal_north: {
+    name: "The Violet Rift",
+    x: 53.5, y: 21.5,
+    desc: "Crackling Chaos portal pulsing within a ring of dark pines.",
+    routes: ["mine_north", "town_ne_river", "crypt_north"]
+  },
+  ruin_north_east: {
+    name: "Pillars of Sigmar",
+    x: 66.0, y: 10.5,
+    desc: "Shattered marble colonnade guarding the mountain pass to Doom Dungeon.",
+    routes: ["mine_north", "town_ne_river", "doom_dungeon"]
+  },
+
+  // --- CENTRAL & WEST ---
+  crypt_mid: {
+    name: "Sunken Chapel",
+    x: 32.0, y: 43.5,
+    desc: "Overgrown stone mausoleum west of the central river.",
+    routes: ["cave_mid_west", "town_center", "tomb_west_crag"]
+  },
+  cave_center: {
+    name: "Cragtooth Hollow",
+    x: 45.0, y: 35.5,
+    desc: "Rocky mountain cave overlooking Crosswater Hold.",
+    routes: ["cave_north_west", "crypt_north", "town_center"]
+  },
+  crypt_north: {
+    name: "Barrow of Kings",
+    x: 55.0, y: 34.0,
+    desc: "Ancient stone tomb north of the river fork.",
+    routes: ["portal_north", "cave_center"]
+  },
+  mine_sw: {
+    name: "Redrock Diggings",
+    x: 11.5, y: 61.5,
+    desc: "Timber-braced shaft cut into the southwestern cliffs.",
+    routes: ["town_sw_bay", "crypt_sw"]
+  },
+  crypt_sw: {
+    name: "Barrow of the Fallen",
+    x: 21.5, y: 60.5,
+    desc: "Stone burial vault nestled beneath the western peaks.",
+    routes: ["mine_sw", "cave_sw", "tomb_west_crag"]
+  },
+  tomb_west_crag: {
+    name: "Dreadstone Bastion",
+    x: 39.0, y: 59.0,
+    desc: "Fortified subterranean gatehouse carved into the river cliff.",
+    routes: ["crypt_mid", "crypt_sw", "portal_south"]
+  },
+
+  // --- SOUTH & SOUTH-CENTRAL ---
+  cave_sw: {
+    name: "Smuggler's Maw",
+    x: 23.5, y: 77.5,
+    desc: "Sea-washed cavern near the southern river mouth.",
+    routes: ["town_sw_bay", "crypt_sw", "portal_south"]
+  },
+  portal_south: {
+    name: "Rift of Shadows",
+    x: 39.5, y: 78.5,
+    desc: "Unstable dark gate humming between the southern hills.",
+    routes: ["cave_sw", "tomb_west_crag", "ruin_south_river"]
+  },
+  ruin_south_river: {
+    name: "Shattered Obelisks",
+    x: 46.5, y: 70.0,
+    desc: "Fallen monoliths standing beside the lower river crossing.",
+    routes: ["portal_south", "ruin_center_south", "mine_south"]
+  },
+  ruin_center_south: {
+    name: "Temple of the Old Faith",
+    x: 53.0, y: 61.5,
+    desc: "Vine-draped stone sanctuary south of Crosswater Hold.",
+    routes: ["town_center", "ruin_south_river", "crypt_east"]
+  },
+  mine_south: {
+    name: "Deepdelve Mine",
+    x: 53.5, y: 87.5,
+    desc: "Deep southern quarry at the edge of the pine forest.",
+    routes: ["ruin_south_river", "mine_se"]
+  },
+  mine_se: {
+    name: "Cinderpick Shaft",
+    x: 66.0, y: 73.0,
+    desc: "Mountain mine overlooking the winding southern valley.",
+    routes: ["mine_south", "cave_se"]
+  },
+  cave_se: {
+    name: "Wyrmscale Cavern",
+    x: 72.5, y: 83.5,
+    desc: "Moss-covered cavern along the coastal road to Gilded Haven.",
+    routes: ["mine_se", "town_se_coast"]
+  },
+
+  // --- EAST & DOOM DUNGEON ---
+  ruin_east_mid: {
+    name: "Sunken Aqueduct",
+    x: 63.0, y: 40.5,
+    desc: "Crumbling stone arches spanning the eastern river valley.",
+    routes: ["town_ne_river", "crypt_east"]
+  },
+  crypt_east: {
+    name: "Vault of Ash",
+    x: 66.0, y: 49.0,
+    desc: "Dark stone crypt beneath the eastern woodland.",
+    routes: ["town_center", "ruin_center_south", "ruin_east_mid", "cave_east_mid", "tomb_east_wood"]
+  },
+  cave_east_mid: {
+    name: "Blackcrag Cavern",
+    x: 75.5, y: 44.5,
+    desc: "Jagged cave mouth at the foot of the Doom Mountains.",
+    routes: ["crypt_east", "mine_east"]
+  },
+  tomb_east_wood: {
+    name: "Forgotten Sepulchre",
+    x: 77.5, y: 54.5,
+    desc: "Weathered stone tomb buried in the eastern woods.",
+    routes: ["crypt_east", "cave_east_lower"]
+  },
+  cave_east_lower: {
+    name: "Grimfang Grotto",
+    x: 87.0, y: 63.0,
+    desc: "Deep gorge cavern north of Gilded Haven.",
+    routes: ["town_se_coast", "tomb_east_wood", "portal_east"]
+  },
+  portal_east: {
+    name: "Abyssal Gate",
+    x: 91.5, y: 54.0,
+    desc: "Dark rift blazing on the eastern cliffs.",
+    routes: ["cave_east_lower", "mine_east"]
+  },
+  mine_east: {
+    name: "Dreadrock Dig",
+    x: 90.5, y: 44.5,
+    desc: "Eastern mountain shaft guarding the final approach to the fortress.",
+    routes: ["cave_east_mid", "portal_east", "doom_dungeon"]
+  },
+
+  // --- FINAL OBJECTIVE ---
+  doom_dungeon: {
+    name: "Doom Dungeon Level 10",
+    x: 88.0, y: 15.0,
+    desc: "FINAL OBJECTIVE: The towering dark gothic fortress where the campaign reaches its climax.",
+    routes: ["ruin_north_east", "mine_east"]
+  }
 };
+```[cite: 4]
+
+### Notes on Setup
+* **Starting Node:** The first entry uses the key `border_inn` (`Port Reik (Start)`) so it matches the default `current_node` value in your Supabase `campaign_state` table without needing any SQL changes.
+* **Bidirectional Routes:** Every connection works in both directions (if Location A lists Location B in `routes`, Location B also lists Location A) so the party can backtrack to towns to heal and buy equipment between dungeons.
 
     // =========================================================================
     // 3. DUNGEON LOOKUP TABLES (Replace placeholders with your book tables)

@@ -597,6 +597,13 @@
         <button class="btn-move" id="movePartyBtn" onclick="confirmMoveParty()" disabled>
           Select a Connected Location
         </button>
+        <button
+  type="button"
+  onclick="confirmResetCampaign()"
+  style="width:100%; margin-top:10px; padding:10px; border-radius:8px; border:1px solid var(--crimson); background:transparent; color:#f26d6d; font-size:0.85rem; font-weight:700; cursor:pointer;"
+>
+  Reset Campaign
+</button>
       </div>
     </section>
 
@@ -1177,6 +1184,33 @@ const MAP_NODES = {
 
       selectNode(selectedDestination);
     }
+    async function confirmResetCampaign() {
+  if (!confirm("Reset the entire campaign? This clears all visited routes, wipes notes, and returns the party to the start.")) {
+    return;
+  }
+
+  if (isSupabaseConfigured) {
+    const { data, error } = await db.rpc("reset_campaign", {
+      input_passcode: activePasscode
+    });
+    if (error || !data) {
+      alert("Reset failed — check your connection or passcode.");
+      return;
+    }
+    await loadCampaignState();
+  } else {
+    campaignState = {
+      current_node: "border_inn",
+      visited_nodes: ["border_inn"],
+      notes: ""
+    };
+    localStorage.setItem("wq_local_campaign", JSON.stringify(campaignState));
+    document.getElementById("sessionNotes").value = "";
+    renderMap();
+  }
+
+  selectNode("border_inn");
+}
 
     // =========================================================================
     // 6. DUNGEON TABLE ROLLER LOGIC

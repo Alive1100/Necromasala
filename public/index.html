@@ -695,16 +695,16 @@
     // =========================================================================
 const MAP_NODES = {
   // --- 6 FORTIFIED TOWNS ---
-  town_nw_port:   { name: "Port Reik (Start)", x: 12.5, y: 12.5, desc: "Fortified coastal harbor.", routes: ["mine_nw", "cave_north_west"] },
+  border_inn:   { name: "Port Reik (Start)", x: 12.5, y: 12.5, desc: "Fortified coastal harbor.", routes: ["mine_nw", "cave_north_west"] },
   town_sw_bay:    { name: "Brackenford", x: 12.5, y: 86.0, desc: "Southern river-mouth town.", routes: ["mine_sw", "cave_sw"] },
   town_center:    { name: "Crosswater Hold", x: 50.0, y: 50.0, desc: "Walled citadel at the river confluence.", routes: ["crypt_mid", "ruin_center_south", "cave_center"] },
   town_ne_river:  { name: "Highbridge", x: 64.5, y: 26.5, desc: "Stone town guarding the upper river.", routes: ["ruin_north_east", "portal_north", "ruin_east_mid"] },
   town_se_coast:  { name: "Gilded Haven", x: 88.5, y: 86.0, desc: "Southeastern sea fortress.", routes: ["cave_se", "cave_east_lower"] },
 
   // --- KEY DUNGEONS & FINAL OBJECTIVE ---
-  mine_nw:        { name: "Coppervein Mine", x: 12.0, y: 28.5, desc: "Abandoned timber-shored mine.", routes: ["town_nw_port", "cave_mid_west"] },
+  mine_nw:        { name: "Coppervein Mine", x: 12.0, y: 28.5, desc: "Abandoned timber-shored mine.", routes: ["border_inn", "cave_mid_west"] },
   cave_north:     { name: "Shadowmaw Cavern", x: 35.0, y: 8.5, desc: "Deep cavern in the northern woods.", routes: ["cave_north_west"] },
-  cave_north_west:{ name: "Whispering Grotto", x: 31.0, y: 21.0, desc: "Forest cavern.", routes: ["town_nw_port", "cave_north", "cave_center"] },
+  cave_north_west:{ name: "Whispering Grotto", x: 31.0, y: 21.0, desc: "Forest cavern.", routes: ["border_inn", "cave_north", "cave_center"] },
   mine_north:     { name: "Ironpeak Shaft", x: 54.0, y: 9.5, desc: "High mountain mine.", routes: ["portal_north", "ruin_north_east"] },
   portal_north:   { name: "The Violet Rift", x: 53.5, y: 21.5, desc: "Crackling Chaos portal in the woods.", routes: ["mine_north", "town_ne_river", "crypt_north"] },
   ruin_north_east:{ name: "Pillars of Sigmar", x: 66.0, y: 10.5, desc: "Shattered marble colonnade.", routes: ["mine_north", "town_ne_river"] },
